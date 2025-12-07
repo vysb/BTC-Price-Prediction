@@ -40,7 +40,8 @@ def run_incremental_trading(
     full_retrain: bool = False,
     profit_threshold: float = 0.003,
     min_confidence: float = 0.001,
-    use_smart_strategy: bool = False
+    use_smart_strategy: bool = False,
+    position_size: float = 0.5
 ):
     """Run incremental training and trading simulation."""
     # Initialize database
@@ -113,14 +114,14 @@ def run_incremental_trading(
             profit_threshold=profit_threshold,
             min_confidence=min_confidence,
             fees=0.001,
-            position_size=0.5
+            position_size=position_size
         )
     else:
         strategy = TradingStrategy(
             profit_threshold=profit_threshold,
             min_confidence_diff=min_confidence,
             fees=0.001,
-            position_size=0.5
+            position_size=position_size
         )
     
     # Run incremental trading
@@ -280,6 +281,8 @@ if __name__ == "__main__":
                        help="Minimum difference between best and second best action (default: 0.01 = 1%%, tested optimal: 0.01)")
     parser.add_argument("--use-smart-strategy", action="store_true", default=True,
                        help="Use smart strategy with trend following and risk management (default: True)")
+    parser.add_argument("--position-size", type=float, default=0.5,
+                       help="Base position size as fraction of balance (default: 0.5 = 50%%)")
     
     args = parser.parse_args()
     
@@ -295,5 +298,6 @@ if __name__ == "__main__":
         full_retrain=args.full_retrain,
         profit_threshold=args.profit_threshold,
         min_confidence=args.min_confidence,
-        use_smart_strategy=args.use_smart_strategy
+        use_smart_strategy=args.use_smart_strategy,
+        position_size=args.position_size
     )

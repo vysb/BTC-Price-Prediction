@@ -24,7 +24,9 @@ lunar-model/
 │   ├── trading/                 # Торговый симулятор
 │   └── training/                # Обучение и оценка
 ├── scripts/
-│   ├── load_data.py             # Загрузка данных
+│   ├── load_data.py             # Загрузка данных из CSV
+│   ├── check_database.py        # Проверка состояния БД
+│   ├── update_data.py           # Обновление данных через API
 │   ├── train_model.py           # Обучение модели
 │   ├── evaluate_trading.py      # Оценка торговли
 │   ├── test_trading.py           # Тестирование на периодах
@@ -33,7 +35,8 @@ lunar-model/
 │   ├── raw/                     # Исходные CSV
 │   └── database/                # SQLite база
 └── docs/
-    └── retraining_guide.md      # Руководство по дообучению
+    ├── retraining_guide.md      # Руководство по дообучению
+    └── data_update_guide.md     # Руководство по обновлению данных
 ```
 
 ## Установка
@@ -46,6 +49,11 @@ pip install -r requirements.txt
 2. Загрузите данные:
 ```bash
 python scripts/load_data.py
+```
+
+3. (Опционально) Установите API ключ LunarCrush для обновления данных:
+```bash
+export LUNARCRUSH_API_KEY=your_api_key_here
 ```
 
 ## Использование
@@ -95,6 +103,24 @@ python scripts/find_best_strategy.py
 **Важно**: 
 - Если получаете убытки, см. [TROUBLESHOOTING.md](TROUBLESHOOTING.md)
 - Рекомендуется сначала запустить анализ: `python scripts/analyze_predictions.py --cutoff-time "2021-01-30"`
+
+### Обновление данных
+
+Проверьте состояние базы данных:
+```bash
+python scripts/check_database.py
+```
+
+Обновите данные с последней записи до сегодня (требуется API ключ):
+```bash
+# Установите переменную окружения
+export LUNARCRUSH_API_KEY=your_api_key_here
+
+# Обновите данные
+python scripts/update_data.py
+```
+
+Подробнее см. [docs/data_update_guide.md](docs/data_update_guide.md)
 
 Скрипт выводит детальную информацию о:
 - Каждой торговой сделке (buy/sell) с ценой, прогнозами profit и изменением баланса
