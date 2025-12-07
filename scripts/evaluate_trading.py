@@ -11,8 +11,18 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from app.database import get_data, init_database
 from app.feature_engineering import prepare_features, get_feature_columns
 from app.models.xgboost_model import XGBoostProfitModel
-from app.models.lstm_model import LSTMModel
 from app.models.ensemble_model import EnsembleModel
+
+# LSTM import is optional (requires TensorFlow)
+LSTM_AVAILABLE = False
+LSTMModel = None
+try:
+    from app.models.lstm_model import LSTMModel, TENSORFLOW_AVAILABLE
+    # Check if TensorFlow is actually available
+    LSTM_AVAILABLE = TENSORFLOW_AVAILABLE
+except (ImportError, AttributeError):
+    LSTM_AVAILABLE = False
+    LSTMModel = None
 from app.training.incremental_trainer import IncrementalTrainer
 from app.trading.simulator import PaperTradingSimulator
 from app.trading.strategy import TradingStrategy
@@ -63,13 +73,24 @@ def run_incremental_trading(
     if model_type == "xgboost":
         model = XGBoostProfitModel(n_estimators=100, max_depth=6)
     elif model_type == "lstm":
+        if not LSTM_AVAILABLE:
+            raise ValueError("LSTM model requires TensorFlow. Install with: pip install tensorflow")
         model = LSTMModel(sequence_length=24, epochs=20)
     elif model_type == "ensemble":
+        # Create ensemble with available models
+        models_list = [XGBoostProfitModel(n_estimators=100)]
+        
+        # Add LSTM if available
+        if LSTM_AVAILABLE:
+            models_list.append(LSTMModel(sequence_length=24, epochs=20))
+        else:
+            # Use multiple XGBoost models with different parameters instead
+            models_list.append(XGBoostProfitModel(n_estimators=150, max_depth=5))
+            models_list.append(XGBoostProfitModel(n_estimators=100, max_depth=7))
+            print("Note: TensorFlow not available. Using XGBoost ensemble instead of LSTM.")
+        
         model = EnsembleModel(
-            models=[
-                XGBoostProfitModel(n_estimators=100),
-                LSTMModel(sequence_length=24, epochs=20)
-            ],
+            models=models_list,
             method="weighted"
         )
     else:
@@ -166,11 +187,25 @@ def run_incremental_trading(
         if action_executed and action != "hold":
             trades_since_retrain += 1
             profit_change = balance_after - balance_before
+            # Get position size info from last trade
+            if simulator.trades:
+                last_trade = simulator.trades[-1]
+                if action == "buy":
+                    position_info = f"Bought: {last_trade.quantity:.8f} BTC for ${last_trade.quantity * last_trade.price:.2f}"
+                elif action == "sell":
+                    position_info = f"Sold: {last_trade.quantity:.8f} BTC for ${last_trade.quantity * last_trade.price:.2f}"
+                else:
+                    position_info = ""
+            else:
+                position_info = ""
+            
             print(f"  [{format_timestamp(current_time)}] {action.upper()}: Price=${current_price:.2f}, "
                   f"Profit predictions: buy={pred_buy:.4f}, sell={pred_sell:.4f}, hold={pred_hold:.4f}, "
                   f"Balance: ${balance_before:.2f} -> ${balance_after:.2f} (${profit_change:+.2f})")
-            print(f"    USD: ${simulator.position.usd_amount:.2f}, "
-                  f"BTC: {simulator.position.btc_amount:.8f} (${simulator.position.btc_amount * current_price:.2f})")
+            if position_info:
+                print(f"    {position_info}")
+            print(f"    USD balance: ${simulator.position.usd_amount:.2f}, "
+                  f"BTC balance: {simulator.position.btc_amount:.8f} BTC (${simulator.position.btc_amount * current_price:.2f})")
         
         # Retrain periodically
         if (idx - trading_start_idx) % retrain_frequency == 0:
