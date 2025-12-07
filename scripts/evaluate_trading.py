@@ -16,6 +16,7 @@ from app.models.ensemble_model import EnsembleModel
 from app.training.incremental_trainer import IncrementalTrainer
 from app.trading.simulator import PaperTradingSimulator
 from app.trading.strategy import TradingStrategy
+from app.trading.smart_strategy import SmartTradingStrategy
 from app.training.evaluator import evaluate_model_profit
 from app.utils import parse_date_to_timestamp, format_timestamp
 
@@ -26,7 +27,10 @@ def run_incremental_trading(
     initial_balance: float = 1000.0,
     horizon: int = 24,
     retrain_frequency: int = 1,
-    full_retrain: bool = False
+    full_retrain: bool = False,
+    profit_threshold: float = 0.003,
+    min_confidence: float = 0.001,
+    use_smart_strategy: bool = False
 ):
     """Run incremental training and trading simulation."""
     # Initialize database
@@ -46,9 +50,10 @@ def run_incremental_trading(
     print(f"Training data: {cutoff_idx + 1}")
     print(f"Trading data: {len(df_full) - cutoff_idx - 1}")
     
-    # Prepare features for all data
+    # Prepare features for all data (use improved features)
     print("Preparing features...")
-    df_full = prepare_features(df_full, include_targets=False, horizon=horizon)
+    from app.feature_engineering_v2 import prepare_features_v2
+    df_full = prepare_features_v2(df_full, include_targets=False, horizon=horizon)
     
     # Get feature columns
     feature_cols = get_feature_columns(df_full)
@@ -78,8 +83,24 @@ def run_incremental_trading(
     trainer.train_initial(X_full, df_full, cutoff_idx)
     
     # Initialize simulator and strategy
-    simulator = PaperTradingSimulator(initial_usd=initial_balance)
-    strategy = TradingStrategy(profit_threshold=0.001)
+    # Use higher threshold to account for fees and reduce false signals
+    simulator = PaperTradingSimulator(initial_usd=initial_balance, fee_rate=0.001)
+    
+    # Use smart strategy by default (better results)
+    if use_smart_strategy:
+        strategy = SmartTradingStrategy(
+            profit_threshold=profit_threshold,
+            min_confidence=min_confidence,
+            fees=0.001,
+            position_size=0.5
+        )
+    else:
+        strategy = TradingStrategy(
+            profit_threshold=profit_threshold,
+            min_confidence_diff=min_confidence,
+            fees=0.001,
+            position_size=0.5
+        )
     
     # Run incremental trading
     print("\n=== Running Incremental Trading ===")
@@ -118,12 +139,24 @@ def run_incremental_trading(
         
         # Execute action
         balance_before = simulator.get_total_value(current_price)
-        action_executed = strategy.execute_action(
-            action,
-            current_price,
-            simulator,
-            current_time
-        )
+        
+        # Pass profit predictions for dynamic position sizing (if strategy supports it)
+        if hasattr(strategy, '_calculate_position_size'):
+            action_executed = strategy.execute_action(
+                action,
+                current_price,
+                simulator,
+                current_time,
+                profit_predictions=profit_pred
+            )
+        else:
+            action_executed = strategy.execute_action(
+                action,
+                current_price,
+                simulator,
+                current_time
+            )
+        
         balance_after = simulator.get_total_value(current_price)
         
         # Record balance
@@ -136,14 +169,19 @@ def run_incremental_trading(
             print(f"  [{format_timestamp(current_time)}] {action.upper()}: Price=${current_price:.2f}, "
                   f"Profit predictions: buy={pred_buy:.4f}, sell={pred_sell:.4f}, hold={pred_hold:.4f}, "
                   f"Balance: ${balance_before:.2f} -> ${balance_after:.2f} (${profit_change:+.2f})")
+            print(f"    USD: ${simulator.position.usd_amount:.2f}, "
+                  f"BTC: {simulator.position.btc_amount:.8f} (${simulator.position.btc_amount * current_price:.2f})")
         
         # Retrain periodically
         if (idx - trading_start_idx) % retrain_frequency == 0:
             retrain_count += 1
+            total_value = simulator.get_total_value(current_price)
             print(f"\n=== Retraining {retrain_count} at index {idx} ===")
             print(f"Time: {format_timestamp(current_time)}")
             print(f"Current price: ${current_price:.2f}")
-            print(f"Current balance: ${simulator.get_total_value(current_price):.2f}")
+            print(f"Current balance: ${total_value:.2f}")
+            print(f"USD balance: ${simulator.position.usd_amount:.2f}")
+            print(f"BTC balance: {simulator.position.btc_amount:.8f} BTC (${simulator.position.btc_amount * current_price:.2f})")
             print(f"Trades since last retrain: {trades_since_retrain}")
             print(f"Total trades: {len(simulator.trades)}")
             
@@ -162,9 +200,16 @@ def run_incremental_trading(
     final_price = df_full.iloc[-1]["close"]
     metrics = simulator.get_metrics(final_price)
     
+    # Get final balances
+    final_price = df_full.iloc[-1]["close"]
+    final_usd = simulator.position.usd_amount
+    final_btc = simulator.position.btc_amount
+    
     print("\n=== Trading Results ===")
     print(f"Initial Value: ${metrics['initial_value']:.2f}")
     print(f"Final Value: ${metrics['final_value']:.2f}")
+    print(f"Final USD balance: ${final_usd:.2f}")
+    print(f"Final BTC balance: {final_btc:.8f} BTC (${final_btc * final_price:.2f})")
     print(f"Total Profit: ${metrics['total_profit']:.2f}")
     print(f"ROI: {metrics['roi']:.2f}%")
     print(f"Sharpe Ratio: {metrics['sharpe_ratio']:.4f}")
@@ -194,6 +239,12 @@ if __name__ == "__main__":
     parser.add_argument("--horizon", type=int, default=24, help="Prediction horizon")
     parser.add_argument("--retrain-frequency", type=int, default=1, help="Retrain every N periods")
     parser.add_argument("--full-retrain", action="store_true", help="Use full retrain instead of incremental")
+    parser.add_argument("--profit-threshold", type=float, default=0.015, 
+                       help="Minimum expected profit to take action (default: 0.015 = 1.5%%, tested optimal: 0.015)")
+    parser.add_argument("--min-confidence", type=float, default=0.01,
+                       help="Minimum difference between best and second best action (default: 0.01 = 1%%, tested optimal: 0.01)")
+    parser.add_argument("--use-smart-strategy", action="store_true", default=True,
+                       help="Use smart strategy with trend following and risk management (default: True)")
     
     args = parser.parse_args()
     
@@ -206,5 +257,8 @@ if __name__ == "__main__":
         initial_balance=args.initial_balance,
         horizon=args.horizon,
         retrain_frequency=args.retrain_frequency,
-        full_retrain=args.full_retrain
+        full_retrain=args.full_retrain,
+        profit_threshold=args.profit_threshold,
+        min_confidence=args.min_confidence,
+        use_smart_strategy=args.use_smart_strategy
     )

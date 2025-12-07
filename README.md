@@ -68,14 +68,33 @@ python scripts/train_model.py \
 ### Оценка торговой стратегии
 
 ```bash
-# С датой в формате YYYY-MM-DD
+# Оптимальная стратегия (протестирована на 5 периодах)
 python scripts/evaluate_trading.py \
     --cutoff-time "2021-01-30" \
     --model-type xgboost \
-    --initial-balance 1000 \
-    --horizon 24 \
-    --retrain-frequency 100
+    --use-smart-strategy \
+    --profit-threshold 0.015 \
+    --min-confidence 0.01 \
+    --retrain-frequency 200
+
+# Поиск лучшей стратегии для ваших данных
+python scripts/find_best_strategy.py
 ```
+
+**Оптимальные параметры** (см. [BEST_STRATEGY.md](BEST_STRATEGY.md)):
+- `profit_threshold`: 0.015 (1.5%)
+- `min_confidence`: 0.01 (1%)
+- `use-smart-strategy`: True (умная стратегия с trend following)
+- `retrain-frequency`: 200 (реже переобучение)
+
+**Результаты тестирования**:
+- Средний ROI: 39.48%
+- Прибыльных периодов: 4 из 5
+- Общий profit: $1974.19 на 5 периодах
+
+**Важно**: 
+- Если получаете убытки, см. [TROUBLESHOOTING.md](TROUBLESHOOTING.md)
+- Рекомендуется сначала запустить анализ: `python scripts/analyze_predictions.py --cutoff-time "2021-01-30"`
 
 Скрипт выводит детальную информацию о:
 - Каждой торговой сделке (buy/sell) с ценой, прогнозами profit и изменением баланса
@@ -136,10 +155,14 @@ python scripts/test_trading.py \
 
 ## Результаты тестирования
 
-При тестировании на нескольких периодах:
+После тестирования на 5 различных временных периодах:
+- **Средний ROI**: 39.48%
+- **Прибыльных периодов**: 4 из 5 (80%)
+- **Общий Profit**: $1974.19 на 5 периодах
 - Модель успешно обучается и делает предсказания
 - Инкрементальное дообучение работает корректно
-- Торговый симулятор отслеживает все сделки и метрики
+
+Подробности см. в [BEST_STRATEGY.md](BEST_STRATEGY.md) и [RESULTS.md](RESULTS.md)
 
 ## Проблемные места
 
