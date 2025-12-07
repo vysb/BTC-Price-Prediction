@@ -79,10 +79,18 @@ class SmartTradingStrategy:
             "hold": pred["profit_hold"]
         }
         
+        # Check for NaN values - if any prediction is NaN, hold
+        if pd.isna(profits["buy"]) or pd.isna(profits["sell"]) or pd.isna(profits["hold"]):
+            return "hold"
+        
         # Sort by profit
         sorted_actions = sorted(profits.items(), key=lambda x: x[1], reverse=True)
         best_action, best_profit = sorted_actions[0]
         second_best_profit = sorted_actions[1][1] if len(sorted_actions) > 1 else 0
+        
+        # Check if best_profit is NaN after sorting
+        if pd.isna(best_profit):
+            return "hold"
         
         # Basic checks - stricter thresholds
         if best_profit < self.profit_threshold:

@@ -48,11 +48,34 @@ class EnsembleModel(BaseModel):
             try:
                 profit_pred = model.predict_profit(X_val)
                 # Calculate correlation with actual profit
-                actual_profit = profit_targets_val.max(axis=1)
-                predicted_profit = profit_pred.max(axis=1)
+                # Handle both DataFrame and array formats
+                if isinstance(profit_targets_val, pd.DataFrame):
+                    actual_profit = profit_targets_val[["profit_buy", "profit_sell", "profit_hold"]].max(axis=1).values
+                else:
+                    actual_profit = profit_targets_val.max(axis=1) if len(profit_targets_val.shape) > 1 else profit_targets_val
+                
+                if isinstance(profit_pred, pd.DataFrame):
+                    predicted_profit = profit_pred[["profit_buy", "profit_sell", "profit_hold"]].max(axis=1).values
+                else:
+                    predicted_profit = profit_pred.max(axis=1) if len(profit_pred.shape) > 1 else profit_pred
+                
+                # Convert to numpy arrays and ensure numeric types
+                actual_profit = np.array(actual_profit, dtype=float)
+                predicted_profit = np.array(predicted_profit, dtype=float)
+                
+                # Remove NaN values
+                mask = ~(np.isnan(actual_profit) | np.isnan(predicted_profit))
+                if mask.sum() < 2:  # Need at least 2 points for correlation
+                    profits.append(0.0)
+                    continue
+                
+                actual_profit = actual_profit[mask]
+                predicted_profit = predicted_profit[mask]
                 
                 # Use profit correlation as weight
                 correlation = np.corrcoef(actual_profit, predicted_profit)[0, 1]
+                if np.isnan(correlation):
+                    correlation = 0.0
                 profits.append(max(0, correlation))  # Ensure non-negative
             except Exception as e:
                 print(f"Error calculating weight for model: {e}")

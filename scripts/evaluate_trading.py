@@ -41,7 +41,8 @@ def run_incremental_trading(
     profit_threshold: float = 0.003,
     min_confidence: float = 0.001,
     use_smart_strategy: bool = False,
-    position_size: float = 0.5
+    position_size: float = 0.5,
+    min_trade_interval: int = 0
 ):
     """Run incremental training and trading simulation."""
     # Initialize database
@@ -130,6 +131,7 @@ def run_incremental_trading(
     trading_start_idx = cutoff_idx + 1
     retrain_count = 0
     trades_since_retrain = 0
+    last_trade_time = None  # Track time of last trade for interval limiting
     
     for idx in range(trading_start_idx, len(df_full)):
         current_price = df_full.iloc[idx]["close"]
@@ -153,11 +155,22 @@ def run_incremental_trading(
             current_time
         )
         
+        # Enforce minimum trade interval
+        if min_trade_interval > 0 and action != "hold" and last_trade_time is not None:
+            time_since_last_trade = current_time - last_trade_time
+            hours_since_last_trade = time_since_last_trade / 3600  # Convert seconds to hours
+            if hours_since_last_trade < min_trade_interval:
+                action = "hold"  # Force hold if interval not met
+                if idx % 100 == 0:  # Log occasionally to avoid spam
+                    print(f"  [DEBUG] Trade blocked by interval: {hours_since_last_trade:.2f}h < {min_trade_interval}h")
+        
         # Get profit predictions for logging
         pred_buy = profit_pred.iloc[0]["profit_buy"]
         pred_sell = profit_pred.iloc[0]["profit_sell"]
         pred_hold = profit_pred.iloc[0]["profit_hold"]
-        max_pred_profit = max(pred_buy, pred_sell, pred_hold)
+        # Handle NaN values in max calculation
+        profits_list = [p for p in [pred_buy, pred_sell, pred_hold] if not pd.isna(p)]
+        max_pred_profit = max(profits_list) if profits_list else 0.0
         
         # Execute action
         balance_before = simulator.get_total_value(current_price)
@@ -187,7 +200,12 @@ def run_incremental_trading(
         # Log trade if executed
         if action_executed and action != "hold":
             trades_since_retrain += 1
+            last_trade_time = current_time  # Update last trade time
             profit_change = balance_after - balance_before
+        elif action != "hold" and not action_executed:
+            # Log when action was decided but not executed (for debugging)
+            if idx % 100 == 0:  # Log occasionally to avoid spam
+                print(f"  [DEBUG] Action '{action}' decided but not executed at {format_timestamp(current_time)}")
             # Get position size info from last trade
             if simulator.trades:
                 last_trade = simulator.trades[-1]
@@ -220,6 +238,12 @@ def run_incremental_trading(
             print(f"BTC balance: {simulator.position.btc_amount:.8f} BTC (${simulator.position.btc_amount * current_price:.2f})")
             print(f"Trades since last retrain: {trades_since_retrain}")
             print(f"Total trades: {len(simulator.trades)}")
+            print(f"Last trade time: {format_timestamp(last_trade_time) if last_trade_time else 'None'}")
+            print(f"Min trade interval: {min_trade_interval}h")
+            # Show recent predictions for debugging
+            if not pd.isna(pred_buy) and not pd.isna(pred_sell) and not pd.isna(pred_hold):
+                print(f"Recent predictions: buy={pred_buy:.4f}, sell={pred_sell:.4f}, hold={pred_hold:.4f}")
+                print(f"Thresholds: profit_threshold={profit_threshold:.4f}, min_confidence={min_confidence:.4f}")
             
             trainer.retrain(
                 X_full,
@@ -283,6 +307,8 @@ if __name__ == "__main__":
                        help="Use smart strategy with trend following and risk management (default: True)")
     parser.add_argument("--position-size", type=float, default=0.5,
                        help="Base position size as fraction of balance (default: 0.5 = 50%%)")
+    parser.add_argument("--min-trade-interval", type=int, default=0,
+                       help="Minimum hours between trades (0 = no limit, default: 0)")
     
     args = parser.parse_args()
     
@@ -299,5 +325,6 @@ if __name__ == "__main__":
         profit_threshold=args.profit_threshold,
         min_confidence=args.min_confidence,
         use_smart_strategy=args.use_smart_strategy,
-        position_size=args.position_size
+        position_size=args.position_size,
+        min_trade_interval=args.min_trade_interval
     )
