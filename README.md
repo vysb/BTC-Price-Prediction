@@ -61,16 +61,28 @@ export LUNARCRUSH_API_KEY=your_api_key_here
 ### Обучение модели
 
 ```bash
-# Использование даты в формате YYYY-MM-DD (автоматическое определение)
+# Обучение profit-based модели (регрессия)
 python scripts/train_model.py \
     --cutoff-time "2021-01-30" \
     --model-type xgboost \
+    --target-type profit \
     --save-path models/btc_model.pkl
 
-# Или с timestamp
+# Обучение direction-based модели (классификация)
 python scripts/train_model.py \
-    --cutoff-time 1612027363 \
-    --model-type xgboost
+    --cutoff-time "2021-01-30" \
+    --model-type xgboost \
+    --target-type direction \
+    --save-path models/btc_direction_model.pkl
+
+# Обучение ансамбля моделей
+python scripts/train_model.py \
+    --cutoff-time "2021-01-30" \
+    --model-type ensemble \
+    --target-type profit
+
+# Доступные типы моделей: xgboost, lightgbm, catboost, random_forest, lstm, ensemble
+# Доступные типы целей: profit, direction
 ```
 
 ### Оценка торговой стратегии
@@ -80,10 +92,26 @@ python scripts/train_model.py \
 python scripts/evaluate_trading.py \
     --cutoff-time "2021-01-30" \
     --model-type xgboost \
+    --target-type profit \
     --use-smart-strategy \
     --profit-threshold 0.015 \
     --min-confidence 0.01 \
     --retrain-frequency 200
+
+# Тестирование direction-based модели
+python scripts/evaluate_trading.py \
+    --cutoff-time "2021-01-30" \
+    --model-type xgboost \
+    --target-type direction \
+    --use-smart-strategy \
+    --profit-threshold 0.015 \
+    --min-confidence 0.01
+
+# Сравнение profit vs direction подходов
+python scripts/compare_approaches.py \
+    --cutoff-time "2021-01-30" \
+    --profit-threshold 0.015 \
+    --min-confidence 0.01
 
 # Поиск лучшей стратегии для ваших данных
 python scripts/find_best_strategy.py
@@ -153,12 +181,38 @@ python scripts/test_trading.py \
 ## Модели
 
 - **XGBoost**: Быстрая модель для табличных данных
+- **LightGBM**: Альтернатива XGBoost, часто быстрее и эффективнее
+- **CatBoost**: Хорош для категориальных фич и автоматической обработки
+- **Random Forest**: Для разнообразия и устойчивости к переобучению
 - **LSTM**: Рекуррентная нейросеть для временных рядов
-- **Ensemble**: Ансамбль моделей с весами на основе profit
+- **DirectionModel**: Модель предсказания направления (up/down/hold) с вероятностями
+- **Ensemble**: Ансамбль моделей с различными методами комбинирования:
+  - Weighted averaging (по умолчанию)
+  - Voting (голосование)
+  - Stacking (мета-модель)
+  - Dynamic weights (веса на основе недавней производительности)
+  - Diversity-based selection (выбор моделей с разными ошибками)
 
 ## Особенности
 
-- Profit-based обучение (максимизация прибыли, а не accuracy)
+### Feature Engineering
+- **Расширенные технические индикаторы**: ADX, Stochastic Oscillator, ATR, Williams %R, CCI
+- **Статистические фичи**: автокорреляция, skewness, kurtosis, z-score, volatility of volatility
+- **Фичи структуры рынка**: support/resistance уровни, price position, trend strength, volume-price divergence
+- **Временные фичи**: день недели, час (циклические), расстояние от важных временных точек
+
+### Модели и подходы
+- **Profit-based обучение**: максимизация прибыли, а не accuracy
+- **Direction-based обучение**: предсказание направления с вероятностями и конвертацией в profit estimates
+- **Ensemble методы**: weighted, voting, stacking, dynamic weights, diversity-based selection
+- **Множество моделей**: XGBoost, LightGBM, CatBoost, Random Forest, LSTM
+
+### Торговые стратегии
+- **Smart Strategy**: trend following, risk management, dynamic position sizing
+- **Confidence-based trading**: использование вероятностей для принятия решений
+- **Adaptive position sizing**: размер позиции на основе уверенности модели
+
+### Инфраструктура
 - Инкрементальное дообучение на новых данных
 - Защита от data leakage (модель не видит будущие данные)
 - Paper trading симуляция с метриками

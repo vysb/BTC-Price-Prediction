@@ -62,7 +62,10 @@ class SmartTradingStrategy:
         simulator: PaperTradingSimulator,
         time: int
     ) -> Literal["buy", "sell", "hold"]:
-        """Decide trading action with trend following."""
+        """Decide trading action with trend following.
+        
+        Supports both profit predictions and direction predictions (with probabilities).
+        """
         if len(profit_predictions) == 0:
             return "hold"
         
@@ -73,15 +76,53 @@ class SmartTradingStrategy:
         
         # Get predictions
         pred = profit_predictions.iloc[-1]
-        profits = {
-            "buy": pred["profit_buy"],
-            "sell": pred["profit_sell"],
-            "hold": pred["profit_hold"]
-        }
         
-        # Check for NaN values - if any prediction is NaN, hold
-        if pd.isna(profits["buy"]) or pd.isna(profits["sell"]) or pd.isna(profits["hold"]):
-            return "hold"
+        # Check if this is direction-based prediction (has probabilities)
+        is_direction_model = "prob_up" in pred.index or "prob_up" in pred
+        
+        if is_direction_model:
+            # Use direction probabilities
+            prob_up = pred.get("prob_up", 0.0) if hasattr(pred, "get") else pred.get("prob_up", 0.0) if "prob_up" in pred else 0.0
+            prob_down = pred.get("prob_down", 0.0) if hasattr(pred, "get") else pred.get("prob_down", 0.0) if "prob_down" in pred else 0.0
+            prob_hold = pred.get("prob_hold", 0.0) if hasattr(pred, "get") else pred.get("prob_hold", 0.0) if "prob_hold" in pred else 0.0
+            confidence = pred.get("confidence", 0.0) if hasattr(pred, "get") else pred.get("confidence", 0.0) if "confidence" in pred else max(prob_up, prob_down)
+            
+            # Check for NaN
+            if pd.isna(prob_up) or pd.isna(prob_down) or pd.isna(prob_hold):
+                return "hold"
+            
+            # Use profit predictions if available, otherwise use probabilities
+            if "profit_buy" in pred.index or "profit_buy" in pred:
+                profits = {
+                    "buy": pred.get("profit_buy", 0.0) if hasattr(pred, "get") else pred.get("profit_buy", 0.0) if "profit_buy" in pred else 0.0,
+                    "sell": pred.get("profit_sell", 0.0) if hasattr(pred, "get") else pred.get("profit_sell", 0.0) if "profit_sell" in pred else 0.0,
+                    "hold": pred.get("profit_hold", 0.0) if hasattr(pred, "get") else pred.get("profit_hold", 0.0) if "profit_hold" in pred else 0.0
+                }
+            else:
+                # Convert probabilities to profit estimates
+                # Use confidence as a multiplier for expected profit
+                expected_move = self.profit_threshold * 2  # Assume 2x threshold as expected move
+                profits = {
+                    "buy": prob_up * expected_move - prob_down * expected_move - self.fees,
+                    "sell": prob_down * expected_move - prob_up * expected_move - self.fees,
+                    "hold": 0.0
+                }
+            
+            # Use confidence threshold for direction models
+            min_confidence_prob = 0.6  # Minimum probability to take action
+            if confidence < min_confidence_prob:
+                return "hold"
+        else:
+            # Standard profit-based predictions
+            profits = {
+                "buy": pred["profit_buy"],
+                "sell": pred["profit_sell"],
+                "hold": pred["profit_hold"]
+            }
+            
+            # Check for NaN values
+            if pd.isna(profits["buy"]) or pd.isna(profits["sell"]) or pd.isna(profits["hold"]):
+                return "hold"
         
         # Sort by profit
         sorted_actions = sorted(profits.items(), key=lambda x: x[1], reverse=True)
@@ -200,15 +241,36 @@ class SmartTradingStrategy:
         dynamic_size = self.position_size
         if profit_predictions is not None and len(profit_predictions) > 0:
             pred = profit_predictions.iloc[-1]
-            profits = [pred["profit_buy"], pred["profit_sell"], pred["profit_hold"]]
-            profits_sorted = sorted(profits, reverse=True)
-            best_profit = profits_sorted[0]
-            second_best = profits_sorted[1] if len(profits_sorted) > 1 else 0
-            confidence = best_profit - second_best
+            
+            # Check if direction model (has probabilities)
+            is_direction_model = "prob_up" in pred.index or "prob_up" in pred
+            
+            if is_direction_model:
+                # Use confidence from direction model
+                confidence = pred.get("confidence", 0.0) if hasattr(pred, "get") else pred.get("confidence", 0.0) if "confidence" in pred else 0.0
+                if pd.isna(confidence):
+                    confidence = 0.0
+                
+                # Get best profit for sizing
+                best_profit = max(
+                    pred.get("profit_buy", 0.0) if hasattr(pred, "get") else pred.get("profit_buy", 0.0) if "profit_buy" in pred else 0.0,
+                    pred.get("profit_sell", 0.0) if hasattr(pred, "get") else pred.get("profit_sell", 0.0) if "profit_sell" in pred else 0.0
+                )
+                
+                # For direction models, use confidence as the main factor
+                # Scale confidence to match min_confidence scale
+                confidence_scaled = confidence * self.profit_threshold * 2
+            else:
+                # Standard profit-based
+                profits = [pred["profit_buy"], pred["profit_sell"], pred["profit_hold"]]
+                profits_sorted = sorted(profits, reverse=True)
+                best_profit = profits_sorted[0]
+                second_best = profits_sorted[1] if len(profits_sorted) > 1 else 0
+                confidence_scaled = best_profit - second_best
             
             dynamic_size = self._calculate_position_size(
                 self.position_size,
-                confidence,
+                confidence_scaled,
                 best_profit
             )
         
