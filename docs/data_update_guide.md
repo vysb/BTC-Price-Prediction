@@ -1,21 +1,19 @@
 # Руководство по обновлению данных LunarCrush
 
-## Текущая ситуация
+## Обзор
 
-Ваша база данных содержит данные до timestamp **1763157600** (примерно 15 ноября 2025 года).
+Приложение использует LunarCrush API v4 для получения данных о BTC. Данные хранятся в SQLite базе данных и могут быть обновлены инкрементально.
 
 ## Доступ к данным LunarCrush
 
-### Без API ключа (ограниченный доступ)
+### API ключ (обязательно)
 
-LunarCrush API v2 предоставляет **ограниченный** доступ без ключа:
-- ✅ Базовые endpoints работают
-- ❌ Исторические данные ограничены
-- ❌ Полный доступ к временным рядам требует ключа
+LunarCrush API v4 **требует API ключ** для доступа к данным:
+- ✅ Полный доступ к временным рядам
+- ✅ Исторические данные
+- ✅ Социальные метрики и сентимент
 
-### С API ключом (рекомендуется)
-
-Для обновления данных с последней записи до сегодняшнего дня **необходим API ключ**.
+**Без API ключа работа невозможна.**
 
 ## Получение API ключа
 
@@ -34,7 +32,26 @@ LunarCrush API v2 предоставляет **ограниченный** дос
 
 ## Использование скриптов
 
-### 1. Проверка состояния базы данных
+### 1. Начальная загрузка данных
+
+Для первой загрузки данных из JSON файла:
+
+```bash
+python scripts/load_initial_data.py
+```
+
+Или указать конкретный файл:
+
+```bash
+python scripts/load_initial_data.py --json-file data/raw/lunar_coins_series.json
+```
+
+Скрипт автоматически:
+- Очистит существующую базу данных
+- Загрузит данные из JSON файла
+- Валидирует и сохранит данные
+
+### 2. Проверка состояния базы данных
 
 Проверьте текущее состояние базы данных:
 
@@ -45,10 +62,9 @@ python scripts/check_database.py
 Скрипт покажет:
 - Общее количество записей
 - Первую и последнюю запись
-- Сколько данных отсутствует
-- Пропуски в данных за 2025 год
+- Временной диапазон данных
 
-### 2. Обновление данных
+### 3. Обновление данных через API
 
 Обновите данные с последней записи до сегодня:
 
@@ -61,8 +77,10 @@ python scripts/update_data.py
 python scripts/update_data.py --api-key your_key
 
 # Или указать начальное время вручную
-python scripts/update_data.py --start-time 1763157600
+python scripts/update_data.py --start-time 1609448400
 ```
+
+**Важно**: Скрипт автоматически определяет последний timestamp в базе данных и загружает только новые данные.
 
 ### 3. Автоматическое обновление
 
@@ -78,27 +96,38 @@ crontab -e
 
 Или используйте скрипт `scripts/continuous_retraining.py`, который уже включает проверку новых данных.
 
-## Структура данных
+## Структура данных (API v4)
 
-Скрипт обновления получает следующие данные из LunarCrush API:
+Скрипт обновления получает следующие данные из LunarCrush API v4:
 
 **Ценовые данные:**
 - `time` - Unix timestamp
 - `close`, `open`, `high`, `low` - цены
-- `volume`, `volume_24h` - объемы
+- `volume_24h` - объем за 24 часа
 - `market_cap` - рыночная капитализация
+- `circulating_supply` - циркулирующее предложение
 
 **Социальные метрики:**
-- `tweets`, `tweet_retweets`, `tweet_replies`, `tweet_favorites`
-- `reddit_posts`, `reddit_comments`
-- `social_score`, `social_volume`
-- `average_sentiment`, `sentiment`
+- `sentiment` - общий сентимент
+- `spam` - количество спама
+- `social_dominance` - социальное доминирование
+- `contributors_active` - активные контрибьюторы
+- `contributors_created` - новые контрибьюторы
+- `interactions` - взаимодействия
+- `posts_active` - активные посты
+- `posts_created` - созданные посты
 
 **Дополнительные метрики:**
-- `galaxy_score`, `price_score`
-- `volatility`, `alt_rank`
-- `contributors_active`, `interactions`
-- И другие...
+- `galaxy_score` - Galaxy Score
+- `alt_rank` - Alt Rank
+- `market_dominance` - доминирование на рынке
+
+**API Endpoint:**
+```
+GET https://lunarcrush.com/api4/public/coins/1/time-series/v2
+Parameters: bucket=hour&interval=all&start={start}&end={end}
+Headers: Authorization: Bearer {API_KEY}
+```
 
 ## Обработка ошибок
 
@@ -133,25 +162,35 @@ API может не вернуть данные если:
 - Проверить доступность данных на сайте LunarCrush
 - Использовать другой метод получения данных
 
-## Альтернативные источники данных
+## Формат данных
 
-Если API ключ недоступен, можно использовать:
+Данные загружаются в формате JSON с следующей структурой:
 
-### Binance API (бесплатно)
-- Ценовые данные (OHLCV)
-- Не включает социальные метрики
-
-### CryptoDataDownload
-- Исторические данные в CSV
-- Бесплатный доступ
-- Не включает социальные метрики
-
-### CoinGecko API
-- Базовые метрики
-- Бесплатный tier доступен
-- Ограниченные социальные метрики
-
-**Важно:** Эти источники не предоставляют полный набор социальных метрик LunarCrush, которые используются в модели.
+```json
+{
+  "config": {
+    "bucket": "hour",
+    "interval": "all",
+    "start": 1609448400,
+    "end": 1765227600,
+    "symbol": "BTC"
+  },
+  "data": [
+    {
+      "time": 1609448400,
+      "close": 29078.61,
+      "open": 29078.61,
+      "high": 29078.61,
+      "low": 29078.61,
+      "volume_24h": 46894460839,
+      "market_cap": 540478159059,
+      "sentiment": 78,
+      "social_dominance": 42.3661,
+      ...
+    }
+  ]
+}
+```
 
 ## Рекомендации
 
@@ -195,6 +234,6 @@ update_data_from_lunarcrush(api_key=api_key)
 
 ## Дополнительная информация
 
-- [LunarCrush API Documentation](https://lunarcrush.com/developers/docs)
-- [LunarCrush Python Package](https://pypi.org/project/lunarcrush/)
+- [LunarCrush API Documentation](https://lunarcrush.com/developers/api)
 - Проект использует SQLite для хранения данных в `data/database/btc_data.db`
+- Данные обновляются инкрементально на основе последнего timestamp в базе

@@ -33,6 +33,7 @@ from app.trading.simulator import PaperTradingSimulator
 from app.trading.strategy import TradingStrategy
 from app.trading.smart_strategy import SmartTradingStrategy
 from app.training.evaluator import evaluate_model_profit
+from app.trading.signals import get_all_signals, print_signals_summary, export_signals_csv, export_signals_json
 from app.utils import parse_date_to_timestamp, format_timestamp
 
 
@@ -217,6 +218,7 @@ def run_incremental_trading(
             )
         
         balance_after = simulator.get_total_value(current_price)
+        profit_change = balance_after - balance_before
         
         # Record balance
         simulator.record_balance(current_price, current_time)
@@ -225,7 +227,28 @@ def run_incremental_trading(
         if action_executed and action != "hold":
             trades_since_retrain += 1
             last_trade_time = current_time  # Update last trade time
-            profit_change = balance_after - balance_before
+            # Log executed trade with quantities
+            last_trade = simulator.trades[-1] if simulator.trades else None
+            if last_trade:
+                action_label = "BUY" if action == "buy" else "SELL"
+                amount_usd = last_trade.quantity * last_trade.price
+                # Enhanced trade logging - all signals visible
+                print(f"\n{'='*70}")
+                print(f"📊 TRADE SIGNAL #{len(simulator.trades)}: {action_label}")
+                print(f"{'='*70}")
+                print(f"  Time: {format_timestamp(current_time)}")
+                print(f"  Action: {action_label}")
+                print(f"  Price: ${current_price:.2f} (execution: ${last_trade.price:.2f})")
+                print(f"  Quantity: {last_trade.quantity:.8f} BTC")
+                print(f"  Amount: ${amount_usd:.2f} USD")
+                print(f"  Fee: ${last_trade.fee:.2f}")
+                print(f"  Balance before: ${balance_before:.2f}")
+                print(f"  Balance after: ${balance_after:.2f}")
+                print(f"  Profit change: ${profit_change:+.2f}")
+                print(f"  USD balance: ${simulator.position.usd_amount:.2f}")
+                print(f"  BTC balance: {simulator.position.btc_amount:.8f} BTC (${simulator.position.btc_amount * current_price:.2f})")
+                print(f"  Predictions: buy={pred_buy:.4f}, sell={pred_sell:.4f}, hold={pred_hold:.4f}")
+                print(f"{'='*70}\n")
         elif action != "hold" and not action_executed:
             # Log when action was decided but not executed (for debugging)
             if idx % 100 == 0:  # Log occasionally to avoid spam
@@ -264,6 +287,13 @@ def run_incremental_trading(
             print(f"Total trades: {len(simulator.trades)}")
             print(f"Last trade time: {format_timestamp(last_trade_time) if last_trade_time else 'None'}")
             print(f"Min trade interval: {min_trade_interval}h")
+            # Quick summary of the most recent trade (if any)
+            if simulator.trades:
+                lt = simulator.trades[-1]
+                trade_label = "BUY" if lt.action == "buy" else "SELL"
+                amount_usd = lt.quantity * lt.price
+                print(f"Last trade: [{format_timestamp(lt.timestamp)}] {trade_label} "
+                      f"Qty={lt.quantity:.8f} BTC at ${lt.price:.2f} (Amount=${amount_usd:.2f}, Fee=${lt.fee:.2f})")
             # Show recent predictions for debugging
             if not pd.isna(pred_buy) and not pd.isna(pred_sell) and not pd.isna(pred_hold):
                 print(f"Recent predictions: buy={pred_buy:.4f}, sell={pred_sell:.4f}, hold={pred_hold:.4f}")
@@ -304,13 +334,17 @@ def run_incremental_trading(
     print(f"Buy & Hold ROI: {metrics['buy_hold_roi']:.2f}%")
     print(f"vs Buy & Hold: ${metrics['vs_buy_hold']:.2f}")
     
+    # Print all trading signals summary
+    print_signals_summary(simulator)
+    
     return {
         "model": model,
         "simulator": simulator,
         "strategy": strategy,
         "metrics": metrics,
         "trades_df": simulator.get_trades_df(),
-        "balance_df": simulator.get_balance_df()
+        "balance_df": simulator.get_balance_df(),
+        "signals": get_all_signals(simulator)
     }
 
 
@@ -336,13 +370,17 @@ if __name__ == "__main__":
                        help="Base position size as fraction of balance (default: 0.5 = 50%%)")
     parser.add_argument("--min-trade-interval", type=int, default=0,
                        help="Minimum hours between trades (0 = no limit, default: 0)")
+    parser.add_argument("--export-signals", type=str, choices=["json", "csv", "both"], default=None,
+                       help="Export trading signals to file (json, csv, or both)")
+    parser.add_argument("--signals-file", type=str, default="data/trading_signals",
+                       help="Base filename for exported signals (default: data/trading_signals)")
     
     args = parser.parse_args()
     
     # Parse cutoff time
     cutoff_timestamp = parse_date_to_timestamp(args.cutoff_time)
     
-    run_incremental_trading(
+    result = run_incremental_trading(
         cutoff_time=cutoff_timestamp,
         model_type=args.model_type,
         target_type=args.target_type,
@@ -356,3 +394,14 @@ if __name__ == "__main__":
         position_size=args.position_size,
         min_trade_interval=args.min_trade_interval
     )
+    
+    # Export signals if requested
+    if args.export_signals:
+        simulator = result["simulator"]
+        base_path = args.signals_file
+        
+        if args.export_signals in ["json", "both"]:
+            export_signals_json(simulator, f"{base_path}.json")
+        
+        if args.export_signals in ["csv", "both"]:
+            export_signals_csv(simulator, f"{base_path}.csv")

@@ -1,5 +1,6 @@
-"""Load CSV files into SQLite database."""
+"""Load CSV and JSON files into SQLite database."""
 
+import json
 import pandas as pd
 from pathlib import Path
 from typing import List, Optional
@@ -29,6 +30,34 @@ def load_csv_to_dataframe(file_path: Path) -> pd.DataFrame:
     return df
 
 
+def load_json_to_dataframe(file_path: Path) -> pd.DataFrame:
+    """Load LunarCrush API v4 JSON file to DataFrame."""
+    with open(file_path, 'r', encoding='utf-8') as f:
+        data = json.load(f)
+    
+    # Check structure
+    if not isinstance(data, dict):
+        raise ValueError(f"JSON file {file_path} must contain a dictionary")
+    
+    if "data" not in data:
+        raise ValueError(f"JSON file {file_path} must contain 'data' key")
+    
+    if not isinstance(data["data"], list):
+        raise ValueError(f"JSON file {file_path} 'data' must be a list")
+    
+    if len(data["data"]) == 0:
+        raise ValueError(f"JSON file {file_path} contains no data records")
+    
+    # Convert to DataFrame
+    df = pd.DataFrame(data["data"])
+    
+    # Ensure time column exists
+    if "time" not in df.columns:
+        raise ValueError(f"JSON file {file_path} data records must have 'time' field")
+    
+    return df
+
+
 def validate_data(df: pd.DataFrame) -> pd.DataFrame:
     """Validate and clean data."""
     # Remove duplicates based on time
@@ -51,24 +80,26 @@ def validate_data(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def load_all_data_to_db(data_dir: Optional[Path] = None) -> None:
-    """Load all CSV files from data directory to database."""
+    """Load all CSV and JSON files from data directory to database."""
     if data_dir is None:
         data_dir = Path(__file__).parent.parent / "data" / "raw"
     
     # Initialize database
     init_database()
     
-    # Find all CSV files
-    csv_files = load_csv_files(data_dir)
+    # Find all CSV and JSON files
+    csv_files = sorted(data_dir.glob("*.csv"))
+    json_files = sorted(data_dir.glob("*.json"))
     
-    if not csv_files:
-        raise ValueError(f"No CSV files found in {data_dir}")
+    if not csv_files and not json_files:
+        raise ValueError(f"No CSV or JSON files found in {data_dir}")
     
-    print(f"Found {len(csv_files)} CSV files")
+    print(f"Found {len(csv_files)} CSV files and {len(json_files)} JSON files")
     
     # Load and combine all data
     all_dataframes = []
     
+    # Load CSV files
     for csv_file in tqdm(csv_files, desc="Loading CSV files"):
         try:
             df = load_csv_to_dataframe(csv_file)
@@ -79,8 +110,19 @@ def load_all_data_to_db(data_dir: Optional[Path] = None) -> None:
             print(f"Error loading {csv_file.name}: {e}")
             continue
     
+    # Load JSON files
+    for json_file in tqdm(json_files, desc="Loading JSON files"):
+        try:
+            df = load_json_to_dataframe(json_file)
+            df = validate_data(df)
+            all_dataframes.append(df)
+            print(f"Loaded {len(df)} rows from {json_file.name}")
+        except Exception as e:
+            print(f"Error loading {json_file.name}: {e}")
+            continue
+    
     if not all_dataframes:
-        raise ValueError("No valid data loaded from CSV files")
+        raise ValueError("No valid data loaded from files")
     
     # Combine all dataframes
     combined_df = pd.concat(all_dataframes, ignore_index=True)

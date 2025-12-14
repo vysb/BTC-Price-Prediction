@@ -3,6 +3,7 @@
 import pandas as pd
 import numpy as np
 from typing import Optional, Literal
+from scipy.signal import find_peaks
 from app.feature_engineering import (
     add_technical_indicators,
     add_social_features,
@@ -435,6 +436,178 @@ def add_temporal_features(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def add_extrema_features(
+    df: pd.DataFrame,
+    price_col: str = "close",
+    window: int = 5,
+    lookback: int = 30
+) -> pd.DataFrame:
+    """Add features specific to extrema detection.
+    
+    Args:
+        df: DataFrame with price data
+        price_col: Column name for price
+        window: Window size for local extrema detection
+        lookback: Lookback period for finding nearest extrema
+    
+    Returns:
+        DataFrame with added extrema features
+    """
+    df = df.copy()
+    df = df.sort_values("time").reset_index(drop=True)
+    
+    prices = df[price_col].values
+    
+    # Find local minima and maxima indices
+    # Local minima (inverted prices)
+    inverted_prices = -prices
+    min_prominence = prices * 0.01  # 1% prominence
+    minima_indices, _ = find_peaks(
+        inverted_prices,
+        distance=window,
+        prominence=min_prominence
+    )
+    
+    # Local maxima
+    maxima_indices, _ = find_peaks(
+        prices,
+        distance=window,
+        prominence=min_prominence
+    )
+    
+    # Distance to nearest local minimum
+    df["dist_to_min"] = np.nan
+    for i in range(len(df)):
+        if len(minima_indices) > 0:
+            distances = np.abs(minima_indices - i)
+            nearest_min_idx = minima_indices[np.argmin(distances)]
+            df.loc[i, "dist_to_min"] = abs(i - nearest_min_idx)
+            # Price distance to nearest minimum
+            if nearest_min_idx < len(prices):
+                price_dist = (prices[i] - prices[nearest_min_idx]) / prices[nearest_min_idx]
+                df.loc[i, "price_dist_to_min"] = price_dist
+        else:
+            df.loc[i, "dist_to_min"] = lookback
+            df.loc[i, "price_dist_to_min"] = 0.0
+    
+    # Distance to nearest local maximum
+    df["dist_to_max"] = np.nan
+    for i in range(len(df)):
+        if len(maxima_indices) > 0:
+            distances = np.abs(maxima_indices - i)
+            nearest_max_idx = maxima_indices[np.argmin(distances)]
+            df.loc[i, "dist_to_max"] = abs(i - nearest_max_idx)
+            # Price distance to nearest maximum
+            if nearest_max_idx < len(prices):
+                price_dist = (prices[nearest_max_idx] - prices[i]) / prices[i]
+                df.loc[i, "price_dist_to_max"] = price_dist
+        else:
+            df.loc[i, "dist_to_max"] = lookback
+            df.loc[i, "price_dist_to_max"] = 0.0
+    
+    # Is near local minimum (within window)
+    df["is_near_min"] = (df["dist_to_min"] <= window).astype(int)
+    
+    # Is near local maximum (within window)
+    df["is_near_max"] = (df["dist_to_max"] <= window).astype(int)
+    
+    # Overbought/Oversold indicators (combine multiple indicators)
+    # RSI-based
+    if "rsi_14" in df.columns:
+        df["is_oversold_rsi"] = (df["rsi_14"] < 30).astype(int)
+        df["is_overbought_rsi"] = (df["rsi_14"] > 70).astype(int)
+        df["rsi_extreme"] = ((df["rsi_14"] < 20) | (df["rsi_14"] > 80)).astype(int)
+    
+    # Stochastic-based
+    if "stoch_k" in df.columns:
+        df["is_oversold_stoch"] = (df["stoch_k"] < 20).astype(int)
+        df["is_overbought_stoch"] = (df["stoch_k"] > 80).astype(int)
+    
+    # Williams %R-based
+    if "williams_r" in df.columns:
+        df["is_oversold_wr"] = (df["williams_r"] < -80).astype(int)
+        df["is_overbought_wr"] = (df["williams_r"] > -20).astype(int)
+    
+    # Combined overbought/oversold score
+    oversold_score = 0
+    overbought_score = 0
+    
+    if "is_oversold_rsi" in df.columns:
+        oversold_score += df["is_oversold_rsi"]
+    if "is_oversold_stoch" in df.columns:
+        oversold_score += df["is_oversold_stoch"]
+    if "is_oversold_wr" in df.columns:
+        oversold_score += df["is_oversold_wr"]
+    
+    if "is_overbought_rsi" in df.columns:
+        overbought_score += df["is_overbought_rsi"]
+    if "is_overbought_stoch" in df.columns:
+        overbought_score += df["is_overbought_stoch"]
+    if "is_overbought_wr" in df.columns:
+        overbought_score += df["is_overbought_wr"]
+    
+    df["oversold_score"] = oversold_score
+    df["overbought_score"] = overbought_score
+    df["is_oversold"] = (oversold_score >= 2).astype(int)
+    df["is_overbought"] = (overbought_score >= 2).astype(int)
+    
+    # Price position relative to recent extrema
+    for period in [7, 14, 30]:
+        rolling_min = df[price_col].rolling(window=period).min()
+        rolling_max = df[price_col].rolling(window=period).max()
+        
+        # Distance to rolling min/max
+        df[f"dist_to_rolling_min_{period}"] = (df[price_col] - rolling_min) / (rolling_min + 1e-8)
+        df[f"dist_to_rolling_max_{period}"] = (rolling_max - df[price_col]) / (df[price_col] + 1e-8)
+        
+        # Is at rolling min/max
+        df[f"is_at_rolling_min_{period}"] = (df[price_col] <= rolling_min * 1.001).astype(int)
+        df[f"is_at_rolling_max_{period}"] = (df[price_col] >= rolling_max * 0.999).astype(int)
+    
+    # Trend change indicators (potential extrema formation)
+    for period in [3, 5, 7]:
+        # Price change direction
+        price_change = df[price_col].pct_change(period)
+        price_change_prev = df[price_col].pct_change(period).shift(period)
+        
+        # Trend reversal: positive to negative (potential max) or negative to positive (potential min)
+        df[f"trend_reversal_{period}"] = (
+            ((price_change > 0) & (price_change_prev < 0)) |  # Potential max
+            ((price_change < 0) & (price_change_prev > 0))   # Potential min
+        ).astype(int)
+    
+    # Volatility at extrema (extrema often form during high volatility)
+    if "volatility_7" in df.columns:
+        vol_ma = df["volatility_7"].rolling(window=14).mean()
+        df["volatility_spike"] = (df["volatility_7"] > vol_ma * 1.5).astype(int)
+        df["volatility_at_extrema"] = (
+            ((df["is_near_min"] == 1) | (df["is_near_max"] == 1)) & 
+            (df["volatility_spike"] == 1)
+        ).astype(int)
+    
+    # Volume confirmation (if volume available)
+    if "volume" in df.columns:
+        vol_ma = df["volume"].rolling(window=14).mean()
+        df["volume_spike"] = (df["volume"] > vol_ma * 1.5).astype(int)
+        df["volume_at_extrema"] = (
+            ((df["is_near_min"] == 1) | (df["is_near_max"] == 1)) & 
+            (df["volume_spike"] == 1)
+        ).astype(int)
+    
+    # Extrema pattern: sequence of minima/maxima
+    df["extrema_pattern"] = 0  # 0 = no pattern, 1 = min, 2 = max
+    df.loc[df["is_near_min"] == 1, "extrema_pattern"] = 1
+    df.loc[df["is_near_max"] == 1, "extrema_pattern"] = 2
+    
+    # Fill NaN values
+    extrema_cols = [col for col in df.columns if col.startswith(("dist_to_", "price_dist_to_", "is_near_", "is_oversold", "is_overbought", "oversold_score", "overbought_score", "dist_to_rolling_", "is_at_rolling_", "trend_reversal_", "volatility_", "volume_", "extrema_pattern"))]
+    for col in extrema_cols:
+        if col in df.columns:
+            df[col] = df[col].fillna(0)
+    
+    return df
+
+
 def prepare_features_v2(
     df: pd.DataFrame,
     include_targets: bool = True,
@@ -469,6 +642,10 @@ def prepare_features_v2(
     
     # Add temporal features
     df = add_temporal_features(df)
+    
+    # Add extrema-specific features
+    price_col_name = "close" if "close" in df.columns else df.columns[0]
+    df = add_extrema_features(df, price_col=price_col_name)
     
     # Calculate targets
     if include_targets:

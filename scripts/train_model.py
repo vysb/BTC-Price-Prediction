@@ -94,7 +94,10 @@ def train_model(
             RandomForestProfitModel(n_estimators=100, max_depth=10)
         ]
         if LSTM_AVAILABLE:
-            models_list.append(LSTMModel(sequence_length=24, epochs=20))
+            try:
+                models_list.append(LSTMModel(sequence_length=24, epochs=20))
+            except ImportError as e:
+                print(f"⚠️  Skipping LSTM in ensemble: {e}")
         model = EnsembleModel(
             models=models_list,
             method="weighted",

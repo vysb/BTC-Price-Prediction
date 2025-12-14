@@ -69,6 +69,9 @@ class XGBoostProfitModel(BaseModel):
         self.feature_columns = list(X.columns)
         X_array = X.values
         
+        # Get sample weights if provided
+        sample_weight = kwargs.get("sample_weight", None)
+        
         # Split data for validation
         split_idx = int(len(X) * (1 - validation_split))
         X_train = X_array[:split_idx]
@@ -77,14 +80,23 @@ class XGBoostProfitModel(BaseModel):
         profit_train = profit_targets.iloc[:split_idx]
         profit_val = profit_targets.iloc[split_idx:]
         
+        # Split sample weights if provided
+        sample_weight_train = None
+        if sample_weight is not None:
+            sample_weight_train = sample_weight[:split_idx]
+        
         # Train separate models for each action
         print("Training buy model...")
         self.model_buy = self._create_model()
+        fit_kwargs = {}
+        if sample_weight_train is not None:
+            fit_kwargs["sample_weight"] = sample_weight_train
         self.model_buy.fit(
             X_train,
             profit_train["profit_buy"].values,
             eval_set=[(X_val, profit_val["profit_buy"].values)],
-            verbose=False
+            verbose=False,
+            **fit_kwargs
         )
         
         print("Training sell model...")
@@ -93,7 +105,8 @@ class XGBoostProfitModel(BaseModel):
             X_train,
             profit_train["profit_sell"].values,
             eval_set=[(X_val, profit_val["profit_sell"].values)],
-            verbose=False
+            verbose=False,
+            **fit_kwargs
         )
         
         print("Training hold model...")
@@ -102,7 +115,8 @@ class XGBoostProfitModel(BaseModel):
             X_train,
             profit_train["profit_hold"].values,
             eval_set=[(X_val, profit_val["profit_hold"].values)],
-            verbose=False
+            verbose=False,
+            **fit_kwargs
         )
         
         self.is_trained = True

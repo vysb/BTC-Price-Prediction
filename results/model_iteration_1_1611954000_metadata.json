@@ -1,0 +1,39 @@
+{
+  "cutoff_time": 1611954000,
+  "cutoff_time_formatted": "2021-01-30 00:00:00",
+  "n_samples": 9424,
+  "n_features": 180,
+  "sequence_length": 24,
+  "hidden_dim": 128,
+  "num_layers": 2,
+  "n_heads": 8,
+  "dropout": 0.2,
+  "learning_rate": 0.0001,
+  "batch_size": 32,
+  "epochs": 50,
+  "horizon": 24,
+  "min_profit_threshold": 0.015,
+  "label_statistics": {
+    "total_samples": 9448,
+    "buy_count": "2647",
+    "sell_count": "1714",
+    "hold_count": "5087",
+    "buy_ratio": 0.28016511430990687,
+    "sell_ratio": 0.18141405588484336,
+    "hold_ratio": 0.5384208298052497,
+    "avg_buy_profit": 0.04208434325643259,
+    "median_buy_profit": 0.03315060597686622,
+    "min_buy_profit": 0.015007941175699565,
+    "max_buy_profit": 0.22514500554060465,
+    "avg_sell_profit": 0.04249624693123952,
+    "median_sell_profit": 0.032470498022217076,
+    "min_sell_profit": 0.015011577694389476,
+    "max_sell_profit": 0.3923470443231952
+  },
+  "train_history": {
+    "final_train_loss": 0.30880237018808404,
+    "final_val_loss": 2.114835842275771,
+    "final_train_acc": 0.8821808510638298,
+    "final_val_acc": 0.42872340425531913
+  }
+}

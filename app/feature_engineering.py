@@ -29,52 +29,59 @@ def interpolate_to_interval(
     
     freq = interval_map[interval]
     
-    # Resample with OHLC for price
-    resampled = df.resample(freq).agg({
+    # Build aggregation dictionary dynamically based on available columns
+    agg_dict = {
         price_col: "last",  # Use last price for close
-        "volume": "sum",
-        "market_cap": "last",
-        # Social features - use mean or last
-        "url_shares": "sum",
-        "reddit_posts": "sum",
-        "reddit_posts_score": "sum",
-        "reddit_comments": "sum",
-        "reddit_comments_score": "sum",
-        "tweets": "sum",
-        "tweet_spam": "sum",
-        "tweet_followers": "mean",
-        "tweet_quotes": "sum",
-        "tweet_retweets": "sum",
-        "tweet_replies": "sum",
-        "tweet_favorites": "sum",
-        "tweet_sentiment1": "mean",
-        "tweet_sentiment2": "mean",
-        "tweet_sentiment3": "mean",
-        "tweet_sentiment4": "mean",
-        "tweet_sentiment5": "mean",
-        "tweet_sentiment_impact1": "mean",
-        "tweet_sentiment_impact2": "mean",
-        "tweet_sentiment_impact3": "mean",
-        "tweet_sentiment_impact4": "mean",
-        "tweet_sentiment_impact5": "mean",
-        "social_score": "mean",
-        "average_sentiment": "mean",
-        "news": "sum",
-        "price_score": "mean",
-        "social_impact_score": "mean",
-        "correlation_rank": "mean",
-        "galaxy_score": "mean",
-        "volatility": "mean",
-        "alt_rank": "mean",
-        "medium": "sum",
-        "youtube": "sum",
-        "social_contributors": "sum",
-        "social_volume": "sum",
-        "social_volume_global": "mean",
-        "social_dominance": "mean",
-        "market_cap_global": "mean",
-        "market_dominance": "mean"
-    })
+    }
+    
+    # Price and volume fields
+    if "volume" in df.columns:
+        agg_dict["volume"] = "sum"
+    if "volume_24h" in df.columns:
+        agg_dict["volume_24h"] = "sum"
+    if "market_cap" in df.columns:
+        agg_dict["market_cap"] = "last"
+    if "high" in df.columns:
+        agg_dict["high"] = "max"
+    if "low" in df.columns:
+        agg_dict["low"] = "min"
+    if "open" in df.columns:
+        agg_dict["open"] = "first"
+    
+    # API v4 social fields
+    for col in ["sentiment", "spam", "social_dominance", "galaxy_score", "alt_rank"]:
+        if col in df.columns:
+            agg_dict[col] = "mean"
+    
+    for col in ["contributors_active", "contributors_created", "interactions", 
+                "posts_active", "posts_created"]:
+        if col in df.columns:
+            agg_dict[col] = "sum"
+    
+    # Legacy fields (optional, for backward compatibility)
+    legacy_sum_fields = ["url_shares", "reddit_posts", "reddit_posts_score", 
+                         "reddit_comments", "reddit_comments_score", "tweets",
+                         "tweet_spam", "tweet_quotes", "tweet_retweets", 
+                         "tweet_replies", "tweet_favorites", "news", "medium", 
+                         "youtube", "social_contributors", "social_volume"]
+    for col in legacy_sum_fields:
+        if col in df.columns:
+            agg_dict[col] = "sum"
+    
+    legacy_mean_fields = ["tweet_followers", "tweet_sentiment1", "tweet_sentiment2",
+                          "tweet_sentiment3", "tweet_sentiment4", "tweet_sentiment5",
+                          "tweet_sentiment_impact1", "tweet_sentiment_impact2",
+                          "tweet_sentiment_impact3", "tweet_sentiment_impact4",
+                          "tweet_sentiment_impact5", "social_score", "average_sentiment",
+                          "price_score", "social_impact_score", "correlation_rank",
+                          "volatility", "social_volume_global", "market_cap_global",
+                          "market_dominance"]
+    for col in legacy_mean_fields:
+        if col in df.columns:
+            agg_dict[col] = "mean"
+    
+    # Resample with aggregation
+    resampled = df.resample(freq).agg(agg_dict)
     
     # Convert back to timestamp
     resampled["time"] = resampled.index.astype(np.int64) // 10**9
@@ -179,35 +186,78 @@ def add_technical_indicators(df: pd.DataFrame, price_col: str = "close") -> pd.D
 
 
 def add_social_features(df: pd.DataFrame) -> pd.DataFrame:
-    """Add social and sentiment features."""
+    """Add social and sentiment features adapted for API v4 fields."""
     df = df.copy()
     
-    # Normalize social metrics
-    if "tweets" in df.columns:
-        df["tweets_normalized"] = df["tweets"] / (df["tweets"].rolling(30).mean() + 1)
+    # Available fields in API v4:
+    # - sentiment, spam, social_dominance
+    # - contributors_active, contributors_created, interactions
+    # - posts_active, posts_created
+    # - galaxy_score, alt_rank
     
-    if "reddit_posts" in df.columns:
-        df["reddit_posts_normalized"] = df["reddit_posts"] / (df["reddit_posts"].rolling(30).mean() + 1)
+    # Normalize social metrics (if available)
+    if "posts_active" in df.columns:
+        df["posts_active_normalized"] = df["posts_active"] / (df["posts_active"].rolling(30).mean() + 1)
     
-    # Lag features for social metrics
-    social_cols = ["tweets", "reddit_posts", "social_score", "average_sentiment"]
+    if "interactions" in df.columns:
+        df["interactions_normalized"] = df["interactions"] / (df["interactions"].rolling(30).mean() + 1)
+    
+    # Lag features for available social metrics
+    social_cols = [
+        "sentiment", "spam", "social_dominance",
+        "contributors_active", "interactions", "posts_active",
+        "galaxy_score", "alt_rank"
+    ]
     for col in social_cols:
         if col in df.columns:
             df[f"{col}_lag_1"] = df[col].shift(1)
             df[f"{col}_lag_7"] = df[col].shift(7)
             df[f"{col}_lag_30"] = df[col].shift(30)
     
-    # Rolling statistics for social data
+    # Rolling statistics for sentiment
+    if "sentiment" in df.columns:
+        df["sentiment_ma_7"] = df["sentiment"].rolling(7).mean()
+        df["sentiment_ma_30"] = df["sentiment"].rolling(30).mean()
+        df["sentiment_std_7"] = df["sentiment"].rolling(7).std()
+    
+    # Rolling statistics for social dominance
+    if "social_dominance" in df.columns:
+        df["social_dominance_ma_7"] = df["social_dominance"].rolling(7).mean()
+        df["social_dominance_ma_30"] = df["social_dominance"].rolling(30).mean()
+        df["social_dominance_std_7"] = df["social_dominance"].rolling(7).std()
+    
+    # Galaxy score features
+    if "galaxy_score" in df.columns:
+        df["galaxy_score_ma_7"] = df["galaxy_score"].rolling(7).mean()
+        df["galaxy_score_ma_30"] = df["galaxy_score"].rolling(30).mean()
+        df["galaxy_score_std_7"] = df["galaxy_score"].rolling(7).std()
+    
+    # Contributors features
+    if "contributors_active" in df.columns:
+        df["contributors_active_ma"] = df["contributors_active"].rolling(7).mean()
+        df["contributors_active_ratio"] = df["contributors_active"] / (df["contributors_active_ma"] + 1)
+    
+    # Interactions features
+    if "interactions" in df.columns:
+        df["interactions_ma"] = df["interactions"].rolling(7).mean()
+        df["interactions_ratio"] = df["interactions"] / (df["interactions_ma"] + 1)
+    
+    # Posts features
+    if "posts_active" in df.columns and "posts_created" in df.columns:
+        df["posts_activity_ratio"] = df["posts_active"] / (df["posts_created"] + 1)
+    
+    # Legacy fields (optional, for backward compatibility)
+    legacy_cols = ["tweets", "reddit_posts", "social_score", "average_sentiment", "social_volume"]
+    for col in legacy_cols:
+        if col in df.columns:
+            df[f"{col}_lag_1"] = df[col].shift(1)
+            df[f"{col}_lag_7"] = df[col].shift(7)
+            df[f"{col}_lag_30"] = df[col].shift(30)
+    
     if "social_score" in df.columns:
         df["social_score_ma_7"] = df["social_score"].rolling(7).mean()
         df["social_score_ma_30"] = df["social_score"].rolling(30).mean()
-        df["social_score_std_7"] = df["social_score"].rolling(7).std()
     
-    if "average_sentiment" in df.columns:
-        df["sentiment_ma_7"] = df["average_sentiment"].rolling(7).mean()
-        df["sentiment_ma_30"] = df["average_sentiment"].rolling(30).mean()
-    
-    # Social volume features
     if "social_volume" in df.columns:
         df["social_volume_ma"] = df["social_volume"].rolling(7).mean()
         df["social_volume_ratio"] = df["social_volume"] / (df["social_volume_ma"] + 1)

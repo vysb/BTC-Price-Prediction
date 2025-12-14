@@ -1,0 +1,1089 @@
+{
+  "trades": [
+    {
+      "type": "buy",
+      "price": 53277.13,
+      "time": "1614013200",
+      "time_formatted": "2021-02-22 20:00:00",
+      "confidence": 0.42851385474205017,
+      "quantity": 0.018751010048777026,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 52561.63,
+      "time": "1614016800",
+      "time_formatted": "2021-02-22 21:00:00",
+      "confidence": 0.43784767389297485,
+      "quantity": 0.018751010048777026,
+      "profit": -15.401931342210105
+    },
+    {
+      "type": "buy",
+      "price": 53365.34,
+      "time": "1614020400",
+      "time_formatted": "2021-02-22 22:00:00",
+      "confidence": 0.4419954717159271,
+      "quantity": 0.018431691254831923,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 55091.46,
+      "time": "1614031200",
+      "time_formatted": "2021-02-23 01:00:00",
+      "confidence": 0.43534567952156067,
+      "quantity": 0.018431691254831923,
+      "profit": 29.815284058634916
+    },
+    {
+      "type": "buy",
+      "price": 54343.14,
+      "time": "1614034800",
+      "time_formatted": "2021-02-23 02:00:00",
+      "confidence": 0.42704781889915466,
+      "quantity": 0.01864814840224007,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 53709.65,
+      "time": "1614042000",
+      "time_formatted": "2021-02-23 04:00:00",
+      "confidence": 0.4144553542137146,
+      "quantity": 0.01864814840224007,
+      "profit": -13.829414407883633
+    },
+    {
+      "type": "buy",
+      "price": 52588.09,
+      "time": "1614045600",
+      "time_formatted": "2021-02-23 05:00:00",
+      "confidence": 0.4007323980331421,
+      "quantity": 0.019007789679568753,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 51173.88,
+      "time": "1614049200",
+      "time_formatted": "2021-02-23 06:00:00",
+      "confidence": 0.3991104066371918,
+      "quantity": 0.019007789679568753,
+      "profit": -28.85429252917902
+    },
+    {
+      "type": "buy",
+      "price": 52464.14,
+      "time": "1614052800",
+      "time_formatted": "2021-02-23 07:00:00",
+      "confidence": 0.40703240036964417,
+      "quantity": 0.01850326558547577,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 50575.26,
+      "time": "1614056400",
+      "time_formatted": "2021-02-23 08:00:00",
+      "confidence": 0.4060734808444977,
+      "quantity": 0.01850326558547577,
+      "profit": -36.85798541270731
+    },
+    {
+      "type": "buy",
+      "price": 50442.01,
+      "time": "1614060000",
+      "time_formatted": "2021-02-23 09:00:00",
+      "confidence": 0.411219984292984,
+      "quantity": 0.01851505894999601,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 49386.93,
+      "time": "1614063600",
+      "time_formatted": "2021-02-23 10:00:00",
+      "confidence": 0.4208885729312897,
+      "quantity": 0.01851505894999601,
+      "profit": -21.384141977637682
+    },
+    {
+      "type": "buy",
+      "price": 50250.25,
+      "time": "1614067200",
+      "time_formatted": "2021-02-23 11:00:00",
+      "confidence": 0.4090859591960907,
+      "quantity": 0.018160586880077774,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 48193.01,
+      "time": "1614070800",
+      "time_formatted": "2021-02-23 12:00:00",
+      "confidence": 0.4276461601257324,
+      "quantity": 0.018160586880077774,
+      "profit": -39.14938661667759
+    },
+    {
+      "type": "buy",
+      "price": 48125.49,
+      "time": "1614074400",
+      "time_formatted": "2021-02-23 13:00:00",
+      "confidence": 0.4163951277732849,
+      "quantity": 0.018149712213643275,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 47193.33,
+      "time": "1614078000",
+      "time_formatted": "2021-02-23 14:00:00",
+      "confidence": 0.4143697917461395,
+      "quantity": 0.018149712213643275,
+      "profit": -18.649319226745547
+    },
+    {
+      "type": "buy",
+      "price": 45994.06,
+      "time": "1614081600",
+      "time_formatted": "2021-02-23 15:00:00",
+      "confidence": 0.41668999195098877,
+      "quantity": 0.018585728760040936,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 49362.2,
+      "time": "1614085200",
+      "time_formatted": "2021-02-23 16:00:00",
+      "confidence": 0.3738865256309509,
+      "quantity": 0.018585728760040936,
+      "profit": 60.82621519309964
+    },
+    {
+      "type": "buy",
+      "price": 48765.89,
+      "time": "1614088800",
+      "time_formatted": "2021-02-23 17:00:00",
+      "confidence": 0.35731232166290283,
+      "quantity": 0.018775388139352218,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 47224.5,
+      "time": "1614092400",
+      "time_formatted": "2021-02-23 18:00:00",
+      "confidence": 0.3570620119571686,
+      "quantity": 0.018775388139352218,
+      "profit": -30.743368869041774
+    },
+    {
+      "type": "buy",
+      "price": 48746.9,
+      "time": "1614096000",
+      "time_formatted": "2021-02-23 19:00:00",
+      "confidence": 0.34977471828460693,
+      "quantity": 0.018152659701658615,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 47475.4,
+      "time": "1614099600",
+      "time_formatted": "2021-02-23 20:00:00",
+      "confidence": 0.34906116127967834,
+      "quantity": 0.018152659701658615,
+      "profit": -24.828683249928645
+    },
+    {
+      "type": "buy",
+      "price": 47034.57,
+      "time": "1614103200",
+      "time_formatted": "2021-02-23 21:00:00",
+      "confidence": 0.3479205071926117,
+      "quantity": 0.018286167655919967,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 45680.44,
+      "time": "1614110400",
+      "time_formatted": "2021-02-23 23:00:00",
+      "confidence": 0.36109817028045654,
+      "quantity": 0.018286167655919967,
+      "profit": -26.458111367966808
+    },
+    {
+      "type": "buy",
+      "price": 47757.52,
+      "time": "1614114000",
+      "time_formatted": "2021-02-24 00:00:00",
+      "confidence": 0.34999939799308777,
+      "quantity": 0.01745589761334979,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 48716.9,
+      "time": "1614121200",
+      "time_formatted": "2021-02-24 02:00:00",
+      "confidence": 0.3481522500514984,
+      "quantity": 0.01745589761334979,
+      "profit": 15.061956969604125
+    },
+    {
+      "type": "buy",
+      "price": 48691.89,
+      "time": "1614124800",
+      "time_formatted": "2021-02-24 03:00:00",
+      "confidence": 0.3571970462799072,
+      "quantity": 0.01742995136151296,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 48274.8,
+      "time": "1614128400",
+      "time_formatted": "2021-02-24 04:00:00",
+      "confidence": 0.36369577050209045,
+      "quantity": 0.01742995136151296,
+      "profit": -8.960832650581438
+    },
+    {
+      "type": "buy",
+      "price": 50484.58,
+      "time": "1614132000",
+      "time_formatted": "2021-02-24 05:00:00",
+      "confidence": 0.36196115612983704,
+      "quantity": 0.016633700876232074,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 49440.68,
+      "time": "1614171600",
+      "time_formatted": "2021-02-24 16:00:00",
+      "confidence": 0.3636855483055115,
+      "quantity": 0.016633700876232074,
+      "profit": -19.026887815507052
+    },
+    {
+      "type": "buy",
+      "price": 49560.02,
+      "time": "1614175200",
+      "time_formatted": "2021-02-24 17:00:00",
+      "confidence": 0.3631731867790222,
+      "quantity": 0.016560476401230605,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 48965.81,
+      "time": "1614196800",
+      "time_formatted": "2021-02-24 23:00:00",
+      "confidence": 0.37853896617889404,
+      "quantity": 0.016560476401230605,
+      "profit": -11.472856924102643
+    },
+    {
+      "type": "buy",
+      "price": 45823.39,
+      "time": "1614319200",
+      "time_formatted": "2021-02-26 09:00:00",
+      "confidence": 0.4676204025745392,
+      "quantity": 0.01766076577021775,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 44593.79,
+      "time": "1614326400",
+      "time_formatted": "2021-02-26 11:00:00",
+      "confidence": 0.46934664249420166,
+      "quantity": 0.01766076577021775,
+      "profit": -23.313324314887154
+    },
+    {
+      "type": "buy",
+      "price": 45946.68,
+      "time": "1614330000",
+      "time_formatted": "2021-02-26 12:00:00",
+      "confidence": 0.4642794132232666,
+      "quantity": 0.01710648400704395,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 46744.14,
+      "time": "1614340800",
+      "time_formatted": "2021-02-26 15:00:00",
+      "confidence": 0.4211433529853821,
+      "quantity": 0.01710648400704395,
+      "profit": 12.05533593340806
+    },
+    {
+      "type": "buy",
+      "price": 46875.57,
+      "time": "1614344400",
+      "time_formatted": "2021-02-26 16:00:00",
+      "confidence": 0.4101372957229614,
+      "quantity": 0.01702442076318732,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 47801.42,
+      "time": "1614355200",
+      "time_formatted": "2021-02-26 19:00:00",
+      "confidence": 0.42463815212249756,
+      "quantity": 0.01702442076318732,
+      "profit": 14.149440220989504
+    },
+    {
+      "type": "buy",
+      "price": 46927.02,
+      "time": "1614369600",
+      "time_formatted": "2021-02-26 23:00:00",
+      "confidence": 0.38330313563346863,
+      "quantity": 0.017306974062597822,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 45903.14,
+      "time": "1614376800",
+      "time_formatted": "2021-02-27 01:00:00",
+      "confidence": 0.3877868354320526,
+      "quantity": 0.017306974062597822,
+      "profit": -19.32768675225509
+    },
+    {
+      "type": "buy",
+      "price": 45939.1,
+      "time": "1614380400",
+      "time_formatted": "2021-02-27 02:00:00",
+      "confidence": 0.3950045108795166,
+      "quantity": 0.017258857028315887,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 47550.25,
+      "time": "1614387600",
+      "time_formatted": "2021-02-27 04:00:00",
+      "confidence": 0.43942761421203613,
+      "quantity": 0.017258857028315887,
+      "profit": 26.192294525842158
+    },
+    {
+      "type": "buy",
+      "price": 56304.65,
+      "time": "1615824000",
+      "time_formatted": "2021-03-15 19:00:00",
+      "confidence": 0.4535658657550812,
+      "quantity": 0.014546266802845282,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 54314.18,
+      "time": "1615856400",
+      "time_formatted": "2021-03-16 04:00:00",
+      "confidence": 0.46022966504096985,
+      "quantity": 0.014546266802845282,
+      "profit": -30.563818539961517
+    },
+    {
+      "type": "buy",
+      "price": 54740.84,
+      "time": "1615860000",
+      "time_formatted": "2021-03-16 05:00:00",
+      "confidence": 0.4521808624267578,
+      "quantity": 0.01440403922225894,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 54100.06,
+      "time": "1615874400",
+      "time_formatted": "2021-03-16 09:00:00",
+      "confidence": 0.4401448369026184,
+      "quantity": 0.01440403922225894,
+      "profit": -10.79835812391002
+    },
+    {
+      "type": "buy",
+      "price": 56035.95,
+      "time": "1615892400",
+      "time_formatted": "2021-03-16 14:00:00",
+      "confidence": 0.4258634150028229,
+      "quantity": 0.013878619826265372,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 55505.13,
+      "time": "1615896000",
+      "time_formatted": "2021-03-16 15:00:00",
+      "confidence": 0.42086082696914673,
+      "quantity": 0.013878619826265372,
+      "profit": -8.91586370063601
+    },
+    {
+      "type": "buy",
+      "price": 55063.93,
+      "time": "1615899600",
+      "time_formatted": "2021-03-16 16:00:00",
+      "confidence": 0.4084884524345398,
+      "quantity": 0.013961856678531294,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 56531.53,
+      "time": "1615928400",
+      "time_formatted": "2021-03-17 00:00:00",
+      "confidence": 0.4445456266403198,
+      "quantity": 0.013961856678531294,
+      "profit": 18.931571478654746
+    },
+    {
+      "type": "buy",
+      "price": 55273.07,
+      "time": "1616464800",
+      "time_formatted": "2021-03-23 05:00:00",
+      "confidence": 0.4489803910255432,
+      "quantity": 0.014251195721964705,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 54670.87,
+      "time": "1616468400",
+      "time_formatted": "2021-03-23 06:00:00",
+      "confidence": 0.4357462227344513,
+      "quantity": 0.014251195721964705,
+      "profit": -10.14969116698569
+    },
+    {
+      "type": "buy",
+      "price": 54705.47,
+      "time": "1616472000",
+      "time_formatted": "2021-03-23 07:00:00",
+      "confidence": 0.4360082745552063,
+      "quantity": 0.014213712033696759,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 53728.75,
+      "time": "1616479200",
+      "time_formatted": "2021-03-23 09:00:00",
+      "confidence": 0.4348190724849701,
+      "quantity": 0.014213712033696759,
+      "profit": -15.424847941374196
+    },
+    {
+      "type": "buy",
+      "price": 53879.6,
+      "time": "1616482800",
+      "time_formatted": "2021-03-23 10:00:00",
+      "confidence": 0.443651407957077,
+      "quantity": 0.014145583377653216,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 55290.93,
+      "time": "1616504400",
+      "time_formatted": "2021-03-23 16:00:00",
+      "confidence": 0.4510071277618408,
+      "quantity": 0.014145583377653216,
+      "profit": 18.419042432590345
+    },
+    {
+      "type": "buy",
+      "price": 55220.97,
+      "time": "1616508000",
+      "time_formatted": "2021-03-23 17:00:00",
+      "confidence": 0.4422920346260071,
+      "quantity": 0.014135191713306773,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 54401.02,
+      "time": "1616533200",
+      "time_formatted": "2021-03-24 00:00:00",
+      "confidence": 0.41333702206611633,
+      "quantity": 0.014135191713306773,
+      "profit": -13.1404596303081
+    },
+    {
+      "type": "buy",
+      "price": 51086.84,
+      "time": "1616688000",
+      "time_formatted": "2021-03-25 19:00:00",
+      "confidence": 0.4403773844242096,
+      "quantity": 0.015022101159008545,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 52393.77,
+      "time": "1616698800",
+      "time_formatted": "2021-03-25 22:00:00",
+      "confidence": 0.45260679721832275,
+      "quantity": 0.015022101159008545,
+      "profit": 18.077570276448796
+    },
+    {
+      "type": "buy",
+      "price": 52214.09,
+      "time": "1616702400",
+      "time_formatted": "2021-03-25 23:00:00",
+      "confidence": 0.44233134388923645,
+      "quantity": 0.015043662947688191,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 51741.48,
+      "time": "1616713200",
+      "time_formatted": "2021-03-26 02:00:00",
+      "confidence": 0.428730845451355,
+      "quantity": 0.015043662947688191,
+      "profit": -8.674444379770193
+    },
+    {
+      "type": "buy",
+      "price": 55002.86,
+      "time": "1618750800",
+      "time_formatted": "2021-04-18 16:00:00",
+      "confidence": 0.48191362619400024,
+      "quantity": 0.014123363787716966,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 56341.56,
+      "time": "1618779600",
+      "time_formatted": "2021-04-19 00:00:00",
+      "confidence": 0.4454548954963684,
+      "quantity": 0.014123363787716966,
+      "profit": 17.333611750220143
+    },
+    {
+      "type": "buy",
+      "price": 51599.32,
+      "time": "1619132400",
+      "time_formatted": "2021-04-23 02:00:00",
+      "confidence": 0.4255356788635254,
+      "quantity": 0.015390545442911572,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 51057.56,
+      "time": "1619143200",
+      "time_formatted": "2021-04-23 05:00:00",
+      "confidence": 0.44837167859077454,
+      "quantity": 0.015390545442911572,
+      "profit": -9.918722212435227
+    },
+    {
+      "type": "buy",
+      "price": 50082.5,
+      "time": "1619146800",
+      "time_formatted": "2021-04-23 06:00:00",
+      "confidence": 0.45999184250831604,
+      "quantity": 0.015658820462099796,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 49290.44,
+      "time": "1619154000",
+      "time_formatted": "2021-04-23 08:00:00",
+      "confidence": 0.47044867277145386,
+      "quantity": 0.015658820462099796,
+      "profit": -13.959573379355675
+    },
+    {
+      "type": "buy",
+      "price": 49984.68,
+      "time": "1619157600",
+      "time_formatted": "2021-04-23 09:00:00",
+      "confidence": 0.46625208854675293,
+      "quantity": 0.015410467006833631,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 49058.95,
+      "time": "1619161200",
+      "time_formatted": "2021-04-23 10:00:00",
+      "confidence": 0.47012802958488464,
+      "quantity": 0.015410467006833631,
+      "profit": -15.793011272908416
+    },
+    {
+      "type": "buy",
+      "price": 47984.98,
+      "time": "1619164800",
+      "time_formatted": "2021-04-23 11:00:00",
+      "confidence": 0.47682279348373413,
+      "quantity": 0.015723879508244065,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 49590.71,
+      "time": "1619175600",
+      "time_formatted": "2021-04-23 14:00:00",
+      "confidence": 0.4399234354496002,
+      "quantity": 0.015723879508244065,
+      "profit": 23.713281384969832
+    },
+    {
+      "type": "buy",
+      "price": 50138.28,
+      "time": "1619179200",
+      "time_formatted": "2021-04-23 15:00:00",
+      "confidence": 0.4334368109703064,
+      "quantity": 0.015521067173207502,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 49533.18,
+      "time": "1619182800",
+      "time_formatted": "2021-04-23 16:00:00",
+      "confidence": 0.42946770787239075,
+      "quantity": 0.015521067173207502,
+      "profit": -10.939584151009967
+    },
+    {
+      "type": "buy",
+      "price": 49088.32,
+      "time": "1619186400",
+      "time_formatted": "2021-04-23 17:00:00",
+      "confidence": 0.4059513509273529,
+      "quantity": 0.015630418137394544,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 50050.14,
+      "time": "1619190000",
+      "time_formatted": "2021-04-23 18:00:00",
+      "confidence": 0.4124041199684143,
+      "quantity": 0.015630418137394544,
+      "profit": 13.483305150605247
+    },
+    {
+      "type": "buy",
+      "price": 50087.25,
+      "time": "1619193600",
+      "time_formatted": "2021-04-23 19:00:00",
+      "confidence": 0.4021509885787964,
+      "quantity": 0.015587615393292344,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 51042.75,
+      "time": "1619208000",
+      "time_formatted": "2021-04-23 23:00:00",
+      "confidence": 0.4263498783111572,
+      "quantity": 0.015587615393292344,
+      "profit": 13.316809441255828
+    },
+    {
+      "type": "buy",
+      "price": 43284.65,
+      "time": "1621224000",
+      "time_formatted": "2021-05-17 07:00:00",
+      "confidence": 0.5167297720909119,
+      "quantity": 0.01834470838367635,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 42879.42,
+      "time": "1621231200",
+      "time_formatted": "2021-05-17 09:00:00",
+      "confidence": 0.5103590488433838,
+      "quantity": 0.01834470838367635,
+      "profit": -9.01527575473881
+    },
+    {
+      "type": "buy",
+      "price": 36702.33,
+      "time": "1621432800",
+      "time_formatted": "2021-05-19 17:00:00",
+      "confidence": 0.44517409801483154,
+      "quantity": 0.02138932381842004,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 38138.12,
+      "time": "1621436400",
+      "time_formatted": "2021-05-19 18:00:00",
+      "confidence": 0.4049004018306732,
+      "quantity": 0.02138932381842004,
+      "profit": 29.10900480163798
+    },
+    {
+      "type": "buy",
+      "price": 39817.89,
+      "time": "1621440000",
+      "time_formatted": "2021-05-19 19:00:00",
+      "confidence": 0.3815805912017822,
+      "quantity": 0.02044603360593313,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 38176.56,
+      "time": "1621447200",
+      "time_formatted": "2021-05-19 21:00:00",
+      "confidence": 0.3665303587913513,
+      "quantity": 0.02044603360593313,
+      "profit": -35.154180417052544
+    },
+    {
+      "type": "buy",
+      "price": 38920.35,
+      "time": "1621450800",
+      "time_formatted": "2021-05-19 22:00:00",
+      "confidence": 0.3764212727546692,
+      "quantity": 0.020015207746608477,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 39689.01,
+      "time": "1621454400",
+      "time_formatted": "2021-05-19 23:00:00",
+      "confidence": 0.39694294333457947,
+      "quantity": 0.020015207746608477,
+      "profit": 13.810727136610694
+    },
+    {
+      "type": "buy",
+      "price": 46548.85,
+      "time": "1631052000",
+      "time_formatted": "2021-09-08 01:00:00",
+      "confidence": 0.4796835482120514,
+      "quantity": 0.01703147998780179,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 45286.15,
+      "time": "1631084400",
+      "time_formatted": "2021-09-08 10:00:00",
+      "confidence": 0.5020516514778137,
+      "quantity": 0.01703147998780179,
+      "profit": -23.070529334673665
+    },
+    {
+      "type": "buy",
+      "price": 98388.0,
+      "time": "1732269600",
+      "time_formatted": "2024-11-22 13:00:00",
+      "confidence": 0.4664061665534973,
+      "quantity": 0.00782359991487629,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 97462.0,
+      "time": "1732446000",
+      "time_formatted": "2024-11-24 14:00:00",
+      "confidence": 0.4352649450302124,
+      "quantity": 0.00782359991487629,
+      "profit": -8.777676083371261
+    },
+    {
+      "type": "buy",
+      "price": 98333.0,
+      "time": "1732528800",
+      "time_formatted": "2024-11-25 13:00:00",
+      "confidence": 0.47519856691360474,
+      "quantity": 0.007738800301196551,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 95967.0,
+      "time": "1732543200",
+      "time_formatted": "2024-11-25 17:00:00",
+      "confidence": 0.47439470887184143,
+      "quantity": 0.007738800301196551,
+      "profit": -19.814412152344744
+    },
+    {
+      "type": "buy",
+      "price": 96412.92,
+      "time": "1732546800",
+      "time_formatted": "2024-11-25 18:00:00",
+      "confidence": 0.4790775775909424,
+      "quantity": 0.007687609215418101,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 95297.38,
+      "time": "1732554000",
+      "time_formatted": "2024-11-25 20:00:00",
+      "confidence": 0.4786456227302551,
+      "quantity": 0.007687609215418101,
+      "profit": -10.050371379917124
+    },
+    {
+      "type": "buy",
+      "price": 99545.51,
+      "time": "1733572800",
+      "time_formatted": "2024-12-07 15:00:00",
+      "confidence": 0.46937116980552673,
+      "quantity": 0.007344826816084732,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 100187.75,
+      "time": "1733659200",
+      "time_formatted": "2024-12-08 15:00:00",
+      "confidence": 0.46526119112968445,
+      "quantity": 0.007344826816084732,
+      "profit": 3.2494034938425784
+    },
+    {
+      "type": "buy",
+      "price": 96767.0,
+      "time": "1733781600",
+      "time_formatted": "2024-12-10 01:00:00",
+      "confidence": 0.47544342279434204,
+      "quantity": 0.007589267884290921,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 95879.31,
+      "time": "1733842800",
+      "time_formatted": "2024-12-10 18:00:00",
+      "confidence": 0.46448445320129395,
+      "quantity": 0.007589267884290921,
+      "profit": -8.199696787527614
+    },
+    {
+      "type": "buy",
+      "price": 100523.25,
+      "time": "1733986800",
+      "time_formatted": "2024-12-12 10:00:00",
+      "confidence": 0.46416375041007996,
+      "quantity": 0.007224191301698259,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 99357.54,
+      "time": "1734051600",
+      "time_formatted": "2024-12-13 04:00:00",
+      "confidence": 0.456201434135437,
+      "quantity": 0.007224191301698259,
+      "profit": -9.866016032911716
+    },
+    {
+      "type": "buy",
+      "price": 100547.35,
+      "time": "1734084000",
+      "time_formatted": "2024-12-13 13:00:00",
+      "confidence": 0.4688815474510193,
+      "quantity": 0.007124434788699659,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 102290.51,
+      "time": "1734138000",
+      "time_formatted": "2024-12-14 04:00:00",
+      "confidence": 0.4754010736942291,
+      "quantity": 0.007124434788699659,
+      "profit": 10.973207579921791
+    },
+    {
+      "type": "buy",
+      "price": 107057.82,
+      "time": "1734429600",
+      "time_formatted": "2024-12-17 13:00:00",
+      "confidence": 0.47359782457351685,
+      "quantity": 0.006793574468674054,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 106135.29,
+      "time": "1734447600",
+      "time_formatted": "2024-12-17 18:00:00",
+      "confidence": 0.46576523780822754,
+      "quantity": 0.006793574468674054,
+      "profit": -7.716347556885125
+    },
+    {
+      "type": "buy",
+      "price": 96620.77,
+      "time": "1735905600",
+      "time_formatted": "2025-01-03 15:00:00",
+      "confidence": 0.4763328433036804,
+      "quantity": 0.007447639274811972,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 98366.74,
+      "time": "1735927200",
+      "time_formatted": "2025-01-03 21:00:00",
+      "confidence": 0.4724206030368805,
+      "quantity": 0.007447639274811972,
+      "profit": 11.550437790111232
+    },
+    {
+      "type": "buy",
+      "price": 105319.05,
+      "time": "1737277200",
+      "time_formatted": "2025-01-19 12:00:00",
+      "confidence": 0.47981375455856323,
+      "quantity": 0.006942101440972886,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 103935.0,
+      "time": "1737320400",
+      "time_formatted": "2025-01-20 00:00:00",
+      "confidence": 0.45589783787727356,
+      "quantity": 0.006942101440972886,
+      "profit": -11.061610208809157
+    },
+    {
+      "type": "buy",
+      "price": 117676.52,
+      "time": "1752282000",
+      "time_formatted": "2025-07-12 04:00:00",
+      "confidence": 0.45696336030960083,
+      "quantity": 0.0061191899638797535,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 117631.46,
+      "time": "1752368400",
+      "time_formatted": "2025-07-13 04:00:00",
+      "confidence": 0.45467349886894226,
+      "quantity": 0.0061191899638797535,
+      "profit": -1.7163457351952047
+    },
+    {
+      "type": "buy",
+      "price": 119085.18,
+      "time": "1752656400",
+      "time_formatted": "2025-07-16 12:00:00",
+      "confidence": 0.4715954661369324,
+      "quantity": 0.006032407649539894,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 117990.41,
+      "time": "1752714000",
+      "time_formatted": "2025-07-17 04:00:00",
+      "confidence": 0.4430274963378906,
+      "quantity": 0.006032407649539894,
+      "profit": -8.034954614562139
+    },
+    {
+      "type": "buy",
+      "price": 118361.88,
+      "time": "1752739200",
+      "time_formatted": "2025-07-17 11:00:00",
+      "confidence": 0.4781263470649719,
+      "quantity": 0.00600145444731773,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 120465.11,
+      "time": "1752786000",
+      "time_formatted": "2025-07-18 00:00:00",
+      "confidence": 0.4665491580963135,
+      "quantity": 0.00600145444731773,
+      "profit": 11.18841868147149
+    },
+    {
+      "type": "buy",
+      "price": 120519.27,
+      "time": "1759485600",
+      "time_formatted": "2025-10-03 13:00:00",
+      "confidence": 0.44352394342422485,
+      "quantity": 0.0059867659452440885,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 122985.96,
+      "time": "1759507200",
+      "time_formatted": "2025-10-03 19:00:00",
+      "confidence": 0.4205852448940277,
+      "quantity": 0.0059867659452440885,
+      "profit": 13.308964628116996
+    },
+    {
+      "type": "buy",
+      "price": 111610.35,
+      "time": "1760252400",
+      "time_formatted": "2025-10-12 10:00:00",
+      "confidence": 0.40381938219070435,
+      "quantity": 0.006583765009653373,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 114138.69,
+      "time": "1760284800",
+      "time_formatted": "2025-10-12 19:00:00",
+      "confidence": 0.43419376015663147,
+      "quantity": 0.006583765009653373,
+      "profit": 15.158982242123102
+    },
+    {
+      "type": "buy",
+      "price": 106991.11,
+      "time": "1760781600",
+      "time_formatted": "2025-10-18 13:00:00",
+      "confidence": 0.4353562891483307,
+      "quantity": 0.007009555656587238,
+      "profit": null
+    },
+    {
+      "type": "sell",
+      "price": 107661.6,
+      "time": "1760868000",
+      "time_formatted": "2025-10-19 13:00:00",
+      "confidence": 0.4320318102836609,
+      "quantity": 0.007009555656587238,
+      "profit": 3.1944661437518107
+    }
+  ],
+  "cutoff_time": 1611954000,
+  "cutoff_time_formatted": "2021-01-30 00:00:00",
+  "n_trades": 120,
+  "n_buy": 60,
+  "n_sell": 60
+}
