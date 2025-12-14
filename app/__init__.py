@@ -1,1 +1,1 @@
-"""BTC Trading Model Application."""
+"""BTC Data Management Application."""
